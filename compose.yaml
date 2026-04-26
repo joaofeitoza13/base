@@ -1,25 +1,41 @@
 services:
-  fastzero_database:
-    image: postgres
-    volumes:
-      - pgdata:/var/lib/postgresql/
+  postgres:
+    image: postgres:18.3-alpine
     environment:
-      POSTGRES_USER: app_user
-      POSTGRES_DB: app_db
-      POSTGRES_PASSWORD: app_password
+      POSTGRES_USER: base
+      POSTGRES_DB: base
+      POSTGRES_PASSWORD: base
+    volumes:
+      - ./pgdata/:/var/lib/postgresql/
     ports:
-      - "5432:5432"
+      - "5430:5432"
 
-  fastzero_app:
-    image: fastzero_app
-    entrypoint: ./entrypoint.sh
-    build: .
+  redis:
+    image: redis:8.4.2-alpine
+    env_file:
+      - .env
+    command: redis-server --requirepass ${REDIS_PASSWORD}
+    ports:
+      - "6379:6379"
+
+  migrate:
+    image: fastapi_base:latest
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://base:base@postgres:5432/base
+    restart: "no"
+    command: [ "alembic", "upgrade", "head" ]
+    depends_on:
+      - postgres
+
+  fastapi:
+    image: fastapi_base:latest
+    environment:
+      DATABASE_URL: postgresql+psycopg://base:base@postgres:5432/base
+    env_file:
+      - .env
     ports:
       - "8000:8000"
     depends_on:
-      - fastzero_database
-    environment:
-      DATABASE_URL: postgresql+psycopg://app_user:app_password@fastzero_database:5432/app_db
-
-volumes:
-  pgdata:
+      - migrate

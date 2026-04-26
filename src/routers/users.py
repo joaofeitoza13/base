@@ -6,16 +6,16 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from fast_zero.database import get_session
-from fast_zero.models import User
-from fast_zero.schemas import (
+from src.database import get_session
+from src.models import User
+from src.schemas import (
     FilterPage,
     Message,
     UserList,
     UserPublic,
     UserSchema,
 )
-from fast_zero.security import (
+from src.security import (
     get_current_user,
     get_password_hash,
 )

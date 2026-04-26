@@ -5,17 +5,22 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from fast_zero.database import get_session
-from fast_zero.models import Todo, User
-from fast_zero.schemas import (
+from src.database import get_session
+from src.cache import get_cache, set_cache
+from src.models import Todo, User
+from src.schemas import (
     FilterTodo,
     Message,
     TodoList,
+    TodoUnit,
     TodoPublic,
     TodoSchema,
     TodoUpdate,
 )
-from fast_zero.security import get_current_user
+from src.security import get_current_user
+
+import json
+from fastapi.encoders import jsonable_encoder
 
 router = APIRouter()
 
@@ -37,11 +42,32 @@ async def create_todo(
         state=todo.state,
         user_id=user.id,
     )
+
     session.add(db_todo)
     await session.commit()
     await session.refresh(db_todo)
 
     return db_todo
+
+
+@router.get('/{todo_id}', response_model=TodoUnit)
+async def get_todo(
+        todo_id: int,
+        session: Session,
+        user: CurrentUser,
+):
+    todo = await get_cache(f'todo_{todo_id}')
+    print(todo)
+    if todo:
+        return json.loads(todo)
+
+    query = select(Todo).where(Todo.id == todo_id)
+
+    todo = await session.scalars(query)
+    todo_json = jsonable_encoder(todo)
+    await set_cache(f'todo_{todo_id}', json.dumps(todo_json))
+
+    return todo.one()
 
 
 @router.get('/', response_model=TodoList)

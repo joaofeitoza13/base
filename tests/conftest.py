@@ -9,11 +9,11 @@ from sqlalchemy import event
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from testcontainers.postgres import PostgresContainer
 
-from fast_zero.app import app
-from fast_zero.database import get_session
-from fast_zero.models import User, table_registry
-from fast_zero.security import get_password_hash
-from fast_zero.settings import Settings
+from src.app import app
+from src.database import get_session
+from src.models import User, table_registry
+from src.security import get_password_hash
+from src.settings import Settings
 
 
 @pytest.fixture

@@ -1,6 +1,6 @@
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
-from fast_zero.models import TodoState
+from src.models import TodoState
 
 
 class Message(BaseModel):
@@ -42,6 +42,10 @@ class TodoSchema(BaseModel):
 
 class TodoPublic(TodoSchema):
     id: int
+
+
+class TodoUnit(TodoPublic):
+    user_id: int
 
 
 class TodoList(BaseModel):

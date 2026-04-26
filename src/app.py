@@ -1,16 +1,19 @@
-import asyncio
-import sys
 from http import HTTPStatus
 
 from fastapi import FastAPI
 
-from fast_zero.routers import auth, todos, users
-from fast_zero.schemas import Message
+from src.cache import init_redis, close_redis
+from src.routers import auth, todos, users
+from src.schemas import Message
 
-if sys.platform == 'win32':
-    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
-app = FastAPI()
+
+async def lifespan(app: FastAPI):
+    await init_redis()
+    yield
+    await close_redis()
+
+app = FastAPI(lifespan=lifespan)
 
 app.include_router(users.router)
 app.include_router(auth.router)
